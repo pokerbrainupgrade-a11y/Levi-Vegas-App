@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Levi Vegas">
+<title>Levi's Las Vegas Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bungee&family=Bungee+Inline&family=Racing+Sans+One&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-family: 'Bungee', sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   CSS VARIABLES
+   ============================================================ */
+:root {
+  --red: #e63946;
+  --red-deep: #c41e3a;
+  --yellow: #ffd60a;
+  --blue: #1d4ed8;
+  --blue-deep: #1e40af;
+  --orange: #ff6b35;
+  --orange-bright: #ff8c00;
+  --black: #0a0a0a;
+  --black-2: #1a1a1a;
+  --white: #ffffff;
+  --nav-h: 68px;
+}
+
+/* ============================================================
+   PAGE SYSTEM
+   ============================================================ */
+#app {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.page.active {
+  display: block;
+}
+
+/* ============================================================
+   BOTTOM NAV BAR
+   ============================================================ */
+#bottom-nav {
+  height: var(--nav-h);
+  background: var(--black);
+  border-top: 3px solid var(--yellow);
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+  box-shadow: 0 -4px 0 var(--red);
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 2px 4px;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease;
+}
+
+.nav-btn:active {
+  background: rgba(255,214,10,0.1);
+}
+
+.nav-btn.active {
+  background: rgba(255,214,10,0.12);
+}
+
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  background: var(--yellow);
+}
+
+.nav-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.nav-label {
+  font-family: 'Bungee', sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.nav-btn.active .nav-label {
+  color: var(--yellow);
+}
+
+/* ============================================================
+   CHECKER PATTERNS
+   ============================================================ */
+.checker-strip {
+  width: 100%;
+  height: 28px;
+  flex-shrink: 0;
+  background-image:
+    linear-gradient(45deg, var(--black) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--black) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--black) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--black) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  background-color: white;
+}
+
+.checker-strip-sm {
+  width: 100%;
+  height: 20px;
+  flex-shrink: 0;
+  background-image:
+    linear-gradient(45deg, var(--black) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--black) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--black) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--black) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-color: var(--black);
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes float  { 0%,100%{transform:translateY(0) rotate(0deg);}  50%{transform:translateY(-14px) rotate(8deg);} }
+@keyframes float2 { 0%,100%{transform:translateY(0) rotate(5deg);}  50%{transform:translateY(-10px) rotate(-5deg);} }
+@keyframes float3 { 0%,100%{transform:translateY(0) rotate(-10deg);}50%{transform:translateY(-18px) rotate(10deg);} }
+@keyframes float4 { 0%,100%{transform:translateY(0) rotate(15deg);} 50%{transform:translateY(-8px) rotate(-8deg);} }
+@keyframes float5 { 0%,100%{transform:translateY(0) rotate(-5deg);} 50%{transform:translateY(-12px) rotate(12deg);} }
+@keyframes bounce { 0%,100%{transform:translateY(0);opacity:.8;} 50%{transform:translateY(8px);opacity:1;} }
+@keyframes victory-flash {
+  0%{background:var(--black);}20%{background:var(--yellow);}
+  40%{background:var(--black);}60%{background:var(--yellow);}
+  80%{background:var(--black);}100%{background:var(--black);}
+}
+@keyframes hunt-flash {
+  0%{background:var(--black);}30%{background:#1a5c1a;}100%{background:#0d3b0d);}
+}
+@keyframes emoji-burst {
+  0%{transform:scale(0) rotate(0);opacity:1;}
+  50%{transform:scale(1.5) rotate(180deg);opacity:1;}
+  100%{transform:scale(0) rotate(360deg);opacity:0;}
+}
+@keyframes pulse-in {
+  0%{transform:scale(0.8);opacity:0;}
+  100%{transform:scale(1);opacity:1;}
+}
+
+/* ============================================================
+   PAGE 1 — COVER / COUNTDOWN
+   ============================================================ */
+#page-cover {
+  background: linear-gradient(135deg, var(--red) 0%, var(--orange) 50%, var(--yellow) 100%);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+#page-cover::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image: repeating-linear-gradient(90deg, transparent 0 30px, rgba(0,0,0,0.05) 30px 32px);
+  pointer-events:none;
+}
+
+.cover-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 24px 50px;
+  width: 100%;
+  text-align: center;
+}
+
+.cover-emoji { position:absolute; font-size:clamp(55px,13vw,80px); opacity:0.32; pointer-events:none; z-index:1; user-select:none; }
+.cover-emoji-1 { top:8%;  left:4%;  animation:float  3.2s ease-in-out infinite; }
+.cover-emoji-2 { top:14%; right:5%; animation:float2 2.8s ease-in-out infinite; }
+.cover-emoji-3 { top:40%; left:2%; animation:float3 3.6s ease-in-out infinite; }
+.cover-emoji-4 { top:46%; right:3%; animation:float4 2.5s ease-in-out infinite; }
+.cover-emoji-5 { bottom:14%; left:6%; animation:float5 3.0s ease-in-out infinite; }
+
+.cover-eyebrow {
+  font-family:'Bungee Inline',sans-serif;
+  color:var(--black); font-size:clamp(12px,3vw,16px);
+  letter-spacing:0.25em; background:var(--yellow);
+  padding:7px 18px; border:3px solid var(--black);
+  box-shadow:4px 4px 0 var(--black); margin-bottom:18px;
+}
+
+.cover-headline {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(64px,18vw,140px);
+  color:var(--white); line-height:0.85; letter-spacing:0.02em;
+  text-shadow:-3px -3px 0 var(--black),3px -3px 0 var(--black),-3px 3px 0 var(--black),3px 3px 0 var(--black),8px 8px 0 var(--blue);
+  margin-bottom:4px;
+}
+
+.cover-sub {
+  font-family:'Racing Sans One',sans-serif;
+  color:var(--black); font-size:clamp(16px,4vw,24px);
+  letter-spacing:0.18em; margin-bottom:28px;
+}
+
+/* Countdown */
+.countdown-wrapper {
+  display:flex; gap:8px; justify-content:center;
+  flex-wrap:wrap; margin-bottom:24px; width:100%;
+}
+.countdown-unit {
+  background:var(--black); border:3px solid var(--red);
+  box-shadow:4px 4px 0 var(--black), 0 0 0 2px var(--yellow);
+  padding:12px 8px 8px; min-width:clamp(66px,16vw,84px); text-align:center;
+}
+.countdown-number {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(32px,8vw,48px); color:var(--yellow);
+  line-height:1; display:block;
+  text-shadow:-2px -2px 0 var(--red-deep),2px -2px 0 var(--red-deep),-2px 2px 0 var(--red-deep),2px 2px 0 var(--red-deep);
+  transition:transform 0.1s ease;
+}
+.countdown-label {
+  font-family:'Racing Sans One',sans-serif;
+  font-size:clamp(8px,2vw,11px); color:var(--white);
+  letter-spacing:0.15em; margin-top:5px; display:block;
+}
+.countdown-dot {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(24px,6vw,36px); color:var(--black);
+  align-self:center; line-height:1; margin-top:-8px;
+}
+
+.cover-tagline {
+  font-family:'Permanent Marker',cursive;
+  color:var(--black); font-size:clamp(15px,3.8vw,21px);
+  background:white; padding:9px 18px; border:3px solid var(--black);
+  box-shadow:5px 5px 0 var(--red); transform:rotate(-2deg);
+  max-width:320px; line-height:1.3; margin-bottom:12px;
+}
+
+/* ============================================================
+   PAGE 2 — MISSIONS
+   ============================================================ */
+#page-missions {
+  background: var(--black-2);
+  min-height: 100%;
+}
+
+.page-inner {
+  padding: 36px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.page-title-yellow {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(44px,11vw,72px);
+  color:var(--yellow); line-height:0.9; text-align:center;
+  text-shadow:-3px -3px 0 var(--black),3px -3px 0 var(--black),-3px 3px 0 var(--black),3px 3px 0 var(--black),6px 6px 0 var(--red);
+  margin-bottom:6px;
+}
+.page-sub {
+  font-family:'Permanent Marker',cursive;
+  font-size:clamp(14px,3.2vw,18px); color:var(--orange-bright);
+  text-align:center; margin-bottom:28px; transform:rotate(-1deg);
+  display:inline-block;
+}
+
+.missions-list { width:100%; max-width:540px; display:flex; flex-direction:column; gap:10px; }
+
+.mission-card {
+  background:var(--black); border:3px solid var(--yellow);
+  box-shadow:5px 5px 0 var(--red);
+  padding:14px 16px;
+  display:grid; grid-template-columns:46px 46px 1fr 36px;
+  gap:10px; align-items:center;
+  cursor:pointer; user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform 0.12s ease, box-shadow 0.12s ease;
+}
+.mission-card:active { transform:translate(2px,2px); box-shadow:3px 3px 0 var(--red); }
+.mission-card.complete .mission-text { text-decoration:line-through; text-decoration-color:var(--red); opacity:0.55; }
+.mission-num { font-family:'Bowlby One',sans-serif; font-size:26px; color:var(--yellow); text-shadow:2px 2px 0 var(--red-deep); line-height:1; }
+.mission-emoji { font-size:26px; text-align:center; }
+.mission-text { font-family:'Bungee',sans-serif; font-size:clamp(11px,2.8vw,13px); color:var(--white); line-height:1.3; }
+.mission-check { font-size:22px; text-align:center; opacity:0; transition:opacity 0.3s, transform 0.3s; transform:scale(0.5); }
+.mission-card.complete .mission-check { opacity:1; transform:scale(1); }
+
+/* Burst */
+.burst { position:fixed; font-size:30px; pointer-events:none; z-index:9999; animation:emoji-burst 0.7s ease-out forwards; }
+
+/* ============================================================
+   PAGE 3 — ADVENTURE HQ
+   ============================================================ */
+#page-adventures {
+  background: linear-gradient(180deg, var(--blue) 0%, var(--blue-deep) 100%);
+  min-height: 100%;
+}
+
+.adv-header {
+  background:var(--red); padding:8px 0; text-align:center; width:100%;
+}
+.adv-header-text {
+  font-family:'Racing Sans One',sans-serif;
+  font-size:clamp(10px,2.3vw,13px); letter-spacing:0.3em; color:var(--yellow);
+}
+
+.adv-title-wrap { padding:32px 20px 8px; text-align:center; }
+
+.page-title-yellow-blue {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(40px,10vw,68px);
+  color:var(--yellow); line-height:0.9; text-align:center;
+  text-shadow:-3px -3px 0 var(--black),3px -3px 0 var(--black),-3px 3px 0 var(--black),3px 3px 0 var(--black),6px 6px 0 var(--blue-deep);
+  margin-bottom:6px;
+}
+
+.activities-container { width:100%; max-width:620px; padding:12px 18px 50px; display:flex; flex-direction:column; gap:22px; margin:0 auto; }
+
+.activity-panel {
+  background:linear-gradient(180deg, var(--blue-deep) 0%, var(--black) 100%);
+  border-top:6px solid var(--yellow); padding:22px 20px 20px;
+}
+.activity-eyebrow {
+  font-family:'Racing Sans One',sans-serif; color:var(--yellow);
+  font-size:clamp(10px,2.3vw,12px); letter-spacing:0.15em;
+  background:var(--red-deep); padding:3px 10px; display:inline-block; margin-bottom:8px;
+}
+.activity-title {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(32px,8vw,52px); color:var(--yellow); line-height:0.9; margin-bottom:8px;
+  text-shadow:-2px -2px 0 var(--black),2px -2px 0 var(--black),-2px 2px 0 var(--black),2px 2px 0 var(--black),5px 5px 0 var(--red);
+}
+.activity-subtitle {
+  font-family:'Permanent Marker',cursive;
+  font-size:clamp(14px,3.2vw,18px); color:var(--orange-bright);
+  margin-bottom:16px; transform:rotate(-1deg); display:inline-block; line-height:1.3;
+}
+.facts-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin-bottom:14px; }
+.fact { background:var(--red); border:3px solid var(--yellow); box-shadow:3px 3px 0 var(--black); padding:9px 10px; }
+.fact-label { font-family:'Bungee',sans-serif; font-size:8px; letter-spacing:0.15em; color:var(--yellow); margin-bottom:3px; display:block; }
+.fact-value { font-family:'Bungee',sans-serif; font-size:clamp(10px,2.3vw,12px); color:var(--white); line-height:1.2; display:block; }
+.activity-quote {
+  background:var(--yellow); color:var(--black); padding:12px 14px;
+  font-family:'Bowlby One',sans-serif; font-size:clamp(12px,2.8vw,15px);
+  letter-spacing:0.04em; line-height:1.3; border:3px solid var(--black);
+  box-shadow:5px 5px 0 var(--red); text-transform:uppercase;
+}
+
+/* ============================================================
+   PAGE 4 — FOOD MISSION
+   ============================================================ */
+#page-food {
+  background:var(--white);
+  color:var(--black);
+  min-height:100%;
+}
+
+.page-title-red {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(40px,10vw,68px);
+  color:var(--red); line-height:0.9; text-align:center;
+  text-shadow:-2px -2px 0 var(--black),2px -2px 0 var(--black),-2px 2px 0 var(--black),2px 2px 0 var(--black),5px 5px 0 var(--yellow);
+  margin-bottom:6px;
+}
+.page-sub-blue {
+  font-family:'Permanent Marker',cursive;
+  font-size:clamp(14px,3.2vw,18px); color:var(--blue);
+  text-align:center; margin-bottom:28px; transform:rotate(-1deg); display:inline-block;
+}
+
+.food-cards { width:100%; max-width:540px; display:flex; flex-direction:column; gap:14px; }
+.food-card {
+  background:var(--red); border:4px solid var(--yellow);
+  box-shadow:6px 6px 0 var(--black); padding:20px 18px;
+  display:flex; gap:14px; align-items:flex-start;
+}
+.food-emoji { font-size:40px; flex-shrink:0; line-height:1; }
+.food-name {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(18px,4.5vw,24px); color:var(--yellow); line-height:0.95; margin-bottom:6px;
+  text-shadow:-2px -2px 0 var(--black),2px -2px 0 var(--black),-2px 2px 0 var(--black),2px 2px 0 var(--black);
+}
+.food-tagline { font-family:'Permanent Marker',cursive; font-size:clamp(13px,3vw,16px); color:var(--white); line-height:1.4; }
+
+/* ============================================================
+   PAGE 5 — TROPHY ROOM
+   ============================================================ */
+#page-trophy {
+  background:linear-gradient(135deg, var(--red) 0%, var(--orange) 100%);
+  min-height:100%;
+}
+
+.page-title-trophy {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(40px,10vw,68px);
+  color:var(--yellow); line-height:0.9; text-align:center;
+  text-shadow:-3px -3px 0 var(--black),3px -3px 0 var(--black),-3px 3px 0 var(--black),3px 3px 0 var(--black),6px 6px 0 var(--blue);
+  margin-bottom:6px;
+}
+.page-sub-white {
+  font-family:'Racing Sans One',sans-serif;
+  font-size:clamp(12px,2.8vw,16px); color:var(--white);
+  letter-spacing:0.2em; text-align:center; margin-bottom:24px;
+}
+
+.trophy-card {
+  background:var(--black); border:4px solid var(--yellow);
+  box-shadow:8px 8px 0 var(--white); padding:26px 22px;
+  text-align:center; max-width:380px; width:100%; margin-bottom:22px;
+}
+.trophy-emoji-big { font-size:72px; margin-bottom:6px; display:block; }
+.trophy-rank { font-family:'Racing Sans One',sans-serif; color:var(--yellow); font-size:12px; letter-spacing:0.25em; margin-bottom:4px; }
+.trophy-name {
+  font-family:'Bowlby One',sans-serif; color:var(--white);
+  font-size:clamp(32px,8vw,48px); line-height:1; margin-bottom:14px;
+  text-shadow:-2px -2px 0 var(--red),2px -2px 0 var(--red),-2px 2px 0 var(--red),2px 2px 0 var(--red);
+}
+.trophy-divider { height:3px; background:var(--red); margin:12px 0; }
+.trophy-stat { display:flex; justify-content:space-between; font-family:'Bungee',sans-serif; font-size:clamp(9px,2.2vw,11px); margin:7px 0; color:var(--white); letter-spacing:0.04em; }
+.trophy-stat-val { color:var(--yellow); }
+
+.crew-section { width:100%; max-width:380px; }
+.crew-title {
+  font-family:'Bungee Inline',sans-serif; font-size:clamp(12px,2.8vw,15px);
+  color:var(--black); background:var(--yellow); padding:5px 14px;
+  border:3px solid var(--black); box-shadow:3px 3px 0 var(--black);
+  text-align:center; letter-spacing:0.2em; margin-bottom:12px;
+}
+.crew-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.crew-member {
+  background:var(--black); border:3px solid var(--yellow);
+  box-shadow:3px 3px 0 var(--red); padding:9px 12px;
+  display:flex; align-items:center; gap:8px;
+}
+.crew-emoji { font-size:20px; flex-shrink:0; }
+.crew-name { font-family:'Bungee',sans-serif; font-size:clamp(10px,2.3vw,12px); color:var(--yellow); line-height:1; display:block; }
+.crew-role { font-family:'Permanent Marker',cursive; font-size:clamp(9px,2vw,11px); color:var(--orange-bright); display:block; margin-top:2px; }
+
+/* ============================================================
+   PAGE 6 — SCAVENGER HUNT
+   ============================================================ */
+#page-hunt {
+  background: var(--black-2);
+  min-height: 100%;
+}
+
+.page-title-hunt {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(36px,9vw,60px);
+  color:var(--yellow); line-height:0.9; text-align:center;
+  text-shadow:-3px -3px 0 var(--black),3px -3px 0 var(--black),-3px 3px 0 var(--black),3px 3px 0 var(--black),6px 6px 0 var(--orange);
+  margin-bottom:6px;
+}
+
+.hunt-progress-wrap {
+  width:100%; max-width:540px; margin-bottom:20px;
+}
+.hunt-progress-label {
+  font-family:'Bungee',sans-serif; font-size:12px; color:var(--yellow);
+  letter-spacing:0.1em; margin-bottom:6px; text-align:center; display:block;
+}
+.hunt-progress-bar-bg {
+  background:var(--black); border:3px solid var(--yellow); height:22px;
+  box-shadow:3px 3px 0 var(--red);
+}
+.hunt-progress-bar-fill {
+  height:100%; background:linear-gradient(90deg, var(--yellow), var(--orange));
+  transition:width 0.4s ease;
+  min-width:0;
+}
+
+.hunt-list { width:100%; max-width:540px; display:flex; flex-direction:column; gap:8px; }
+
+.hunt-item {
+  background:var(--black); border:3px solid var(--orange);
+  box-shadow:4px 4px 0 var(--red-deep);
+  padding:12px 14px;
+  display:grid; grid-template-columns:40px 1fr 36px;
+  gap:10px; align-items:center;
+  cursor:pointer; user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform 0.12s ease, box-shadow 0.12s ease, border-color 0.2s ease;
+}
+.hunt-item:active { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--red-deep); }
+.hunt-item.found {
+  border-color:#22c55e;
+  box-shadow:4px 4px 0 #15803d;
+  background:#0d2b0d;
+}
+.hunt-item.found .hunt-text { text-decoration:line-through; text-decoration-color:#22c55e; opacity:0.6; }
+.hunt-emoji { font-size:24px; text-align:center; }
+.hunt-text { font-family:'Bungee',sans-serif; font-size:clamp(11px,2.6vw,13px); color:var(--white); line-height:1.3; }
+.hunt-check { font-size:20px; text-align:center; opacity:0; transition:opacity 0.3s, transform 0.3s; transform:scale(0.5); }
+.hunt-item.found .hunt-check { opacity:1; transform:scale(1); }
+
+/* ============================================================
+   PAGE 7 — WORD SEARCH
+   ============================================================ */
+#page-wordsearch {
+  background: linear-gradient(180deg, var(--blue-deep) 0%, var(--black) 100%);
+  min-height: 100%;
+}
+
+.page-title-ws {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(36px,9vw,60px);
+  color:var(--yellow); line-height:0.9; text-align:center;
+  text-shadow:-3px -3px 0 var(--black),3px -3px 0 var(--black),-3px 3px 0 var(--black),3px 3px 0 var(--black),6px 6px 0 var(--blue);
+  margin-bottom:4px;
+}
+
+.ws-instructions {
+  font-family:'Permanent Marker',cursive;
+  font-size:clamp(13px,3vw,16px); color:var(--orange-bright);
+  text-align:center; margin-bottom:16px; line-height:1.4;
+  max-width:320px;
+}
+
+/* Word list */
+.ws-word-list {
+  display:flex; flex-wrap:wrap; gap:6px; justify-content:center;
+  max-width:400px; margin-bottom:16px;
+}
+.ws-word-tag {
+  font-family:'Bungee',sans-serif; font-size:clamp(9px,2.2vw,11px);
+  background:var(--black); color:var(--yellow);
+  border:2px solid var(--yellow); padding:4px 8px;
+  letter-spacing:0.05em; transition:background 0.3s, color 0.3s;
+}
+.ws-word-tag.found-word {
+  background:var(--yellow); color:var(--black);
+  text-decoration:line-through;
+}
+
+/* Grid */
+.ws-grid-wrapper {
+  width:100%; max-width:420px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.ws-grid {
+  display:grid;
+  grid-template-columns:repeat(15, 1fr);
+  gap:2px;
+  width:100%;
+  min-width:280px;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.ws-cell {
+  aspect-ratio:1;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Bungee',sans-serif;
+  font-size:clamp(11px,2.8vw,15px);
+  color:var(--white);
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  cursor:pointer;
+  transition:background 0.15s, color 0.15s;
+  -webkit-tap-highlight-color:transparent;
+  border-radius:2px;
+}
+.ws-cell.selecting { background:rgba(255,214,10,0.4); color:var(--black); }
+.ws-cell.found-cell { background:var(--yellow); color:var(--black); }
+.ws-cell.wrong-flash { background:var(--red); color:var(--white); }
+
+.ws-found-count {
+  font-family:'Bungee',sans-serif; font-size:13px; color:var(--yellow);
+  letter-spacing:0.1em; text-align:center; margin-top:12px;
+}
+
+.ws-congrats {
+  display:none;
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(24px,6vw,36px); color:var(--yellow);
+  text-align:center; margin-top:16px; line-height:1.2;
+  text-shadow:-2px -2px 0 var(--black),2px -2px 0 var(--black),-2px 2px 0 var(--black),2px 2px 0 var(--black);
+  animation:pulse-in 0.4s ease;
+}
+
+/* ============================================================
+   PAGE 8 — CHAMPION'S CODE
+   ============================================================ */
+#page-code {
+  background:linear-gradient(180deg, var(--blue) 0%, var(--blue-deep) 100%);
+  min-height:100%;
+}
+
+.page-title-code {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(34px,8.5vw,58px);
+  color:var(--yellow); line-height:0.9; text-align:center;
+  text-shadow:-2px -2px 0 var(--black),2px -2px 0 var(--black),-2px 2px 0 var(--black),2px 2px 0 var(--black),5px 5px 0 var(--red);
+  margin-bottom:6px;
+}
+
+.rules-list { width:100%; max-width:540px; display:flex; flex-direction:column; gap:10px; margin-bottom:32px; }
+.rule-card {
+  background:var(--white); border:3px solid var(--black);
+  box-shadow:4px 4px 0 var(--yellow); padding:13px 14px;
+  display:grid; grid-template-columns:52px 1fr; gap:12px; align-items:center;
+}
+.rule-num { font-family:'Bowlby One',sans-serif; font-size:34px; color:var(--red); text-shadow:2px 2px 0 var(--black); line-height:1; }
+.rule-text { font-family:'Permanent Marker',cursive; font-size:clamp(12px,2.8vw,15px); color:var(--black); line-height:1.35; }
+.rule-text strong { color:var(--red); background:var(--yellow); padding:0 3px; }
+
+/* Closing */
+.closing-section {
+  width:100%;
+  background:radial-gradient(circle at center, var(--yellow) 0%, var(--orange) 50%, var(--red) 100%);
+  padding:50px 24px 70px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  position:relative;
+}
+.closing-section::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:28px;
+  background-image:linear-gradient(45deg,white 25%,transparent 25%),linear-gradient(-45deg,white 25%,transparent 25%),linear-gradient(45deg,transparent 75%,white 75%),linear-gradient(-45deg,transparent 75%,white 75%);
+  background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0;
+  background-color:var(--black);
+}
+.closing-section::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:28px;
+  background-image:linear-gradient(45deg,white 25%,transparent 25%),linear-gradient(-45deg,white 25%,transparent 25%),linear-gradient(45deg,transparent 75%,white 75%),linear-gradient(-45deg,transparent 75%,white 75%);
+  background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0;
+  background-color:var(--black);
+}
+.closing-eyebrow {
+  font-family:'Bungee Inline',sans-serif; color:var(--black);
+  font-size:clamp(12px,2.8vw,16px); letter-spacing:0.3em;
+  background:var(--yellow); padding:7px 18px; border:3px solid var(--black);
+  box-shadow:4px 4px 0 var(--black); margin-bottom:18px; margin-top:20px; z-index:2; position:relative;
+}
+.closing-headline {
+  font-family:'Bowlby One',sans-serif;
+  font-size:clamp(48px,13vw,100px); color:var(--white); line-height:0.85;
+  text-shadow:-4px -4px 0 var(--black),4px -4px 0 var(--black),-4px 4px 0 var(--black),4px 4px 0 var(--black),10px 10px 0 var(--blue);
+  margin-bottom:18px; z-index:2; position:relative;
+}
+.closing-dates {
+  font-family:'Bungee',sans-serif; background:var(--black); color:var(--yellow);
+  padding:10px 22px; font-size:clamp(11px,2.6vw,14px); letter-spacing:0.18em;
+  border:3px solid var(--white); box-shadow:4px 4px 0 var(--red-deep);
+  margin-bottom:20px; z-index:2; position:relative;
+}
+.closing-tagline {
+  font-family:'Permanent Marker',cursive;
+  font-size:clamp(16px,4vw,24px); color:var(--black);
+  background:var(--white); padding:10px 20px; border:4px solid var(--black);
+  box-shadow:6px 6px 0 var(--red); max-width:340px; line-height:1.3;
+  transform:rotate(-2deg); margin-bottom:24px; z-index:2; position:relative;
+}
+.closing-emojis { font-size:clamp(26px,6.5vw,36px); letter-spacing:0.1em; z-index:2; position:relative; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:380px) {
+  .countdown-wrapper { gap:5px; }
+  .countdown-unit { min-width:58px; padding:9px 5px 7px; }
+  .mission-card { grid-template-columns:38px 38px 1fr 30px; gap:7px; }
+  .hunt-item { grid-template-columns:34px 1fr 30px; gap:8px; }
+  .crew-grid { grid-template-columns:1fr; }
+  .ws-cell { font-size:10px; }
+}
+
+@media (min-width:768px) {
+  :root { --nav-h: 72px; }
+  .nav-icon { font-size:24px; }
+  .nav-label { font-size:9px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     APP CONTAINER
+     ============================================================ -->
+<div id="app">
+
+  <!-- ==================== PAGE 1: COVER ==================== -->
+  <div class="page active" id="page-cover">
+    <div class="checker-strip"></div>
+
+    <div class="cover-emoji cover-emoji-1" aria-hidden="true">🏆</div>
+    <div class="cover-emoji cover-emoji-2" aria-hidden="true">🎢</div>
+    <div class="cover-emoji cover-emoji-3" aria-hidden="true">⚡</div>
+    <div class="cover-emoji cover-emoji-4" aria-hidden="true">🌟</div>
+    <div class="cover-emoji cover-emoji-5" aria-hidden="true">🎰</div>
+
+    <div class="cover-inner">
+      <div class="cover-eyebrow">★ LEVI THE CHAMPION ★</div>
+      <div class="cover-headline">LAS<br>VEGAS</div>
+      <div class="cover-sub">THE ADVENTURE BEGINS</div>
+
+      <div class="countdown-wrapper" id="countdown">
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-days">00</span>
+          <span class="countdown-label">DAYS</span>
+        </div>
+        <div class="countdown-dot">·</div>
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-hrs">00</span>
+          <span class="countdown-label">HRS</span>
+        </div>
+        <div class="countdown-dot">·</div>
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-min">00</span>
+          <span class="countdown-label">MIN</span>
+        </div>
+        <div class="countdown-dot">·</div>
+        <div class="countdown-unit">
+          <span class="countdown-number" id="cd-sec">00</span>
+          <span class="countdown-label">SEC</span>
+        </div>
+      </div>
+
+      <div class="cover-tagline">Get ready, Levi. This is YOUR trip. 🔥</div>
+    </div>
+
+    <div class="checker-strip"></div>
+  </div>
+
+  <!-- ==================== PAGE 2: MISSIONS ==================== -->
+  <div class="page" id="page-missions">
+    <div class="page-inner">
+      <div class="page-title-yellow">THE<br>MISSION</div>
+      <div class="page-sub">Every champion has their goals. Here are yours.</div>
+
+      <div class="missions-list" id="missions-list">
+        <div class="mission-card" data-id="m1" role="button" tabindex="0">
+          <div class="mission-num">01</div>
+          <div class="mission-emoji">🎢</div>
+          <div class="mission-text">Ride every coaster at Adventuredome</div>
+          <div class="mission-check">✅</div>
+        </div>
+        <div class="mission-card" data-id="m2" role="button" tabindex="0">
+          <div class="mission-num">02</div>
+          <div class="mission-emoji">🌀</div>
+          <div class="mission-text">Watch the Wizard of Oz at the giant glowing ball</div>
+          <div class="mission-check">✅</div>
+        </div>
+        <div class="mission-card" data-id="m3" role="button" tabindex="0">
+          <div class="mission-num">03</div>
+          <div class="mission-emoji">🥤</div>
+          <div class="mission-text">Eat the most insane milkshake of your life at Black Tap</div>
+          <div class="mission-check">✅</div>
+        </div>
+        <div class="mission-card" data-id="m4" role="button" tabindex="0">
+          <div class="mission-num">04</div>
+          <div class="mission-emoji">🕺</div>
+          <div class="mission-text">See Michael Jackson ONE with Cirque du Soleil</div>
+          <div class="mission-check">✅</div>
+        </div>
+        <div class="mission-card" data-id="m5" role="button" tabindex="0">
+          <div class="mission-num">05</div>
+          <div class="mission-emoji">🌊</div>
+          <div class="mission-text">Conquer the Mandalay Bay wave pool</div>
+          <div class="mission-check">✅</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 3: ADVENTURES ==================== -->
+  <div class="page" id="page-adventures">
+    <div class="adv-header">
+      <div class="adv-header-text">★ LEVI'S MISSION BRIEFING ★</div>
+    </div>
+    <div class="adv-title-wrap">
+      <div class="page-title-yellow-blue">ADVENTURE<br>HQ</div>
+      <div class="page-sub" style="color:var(--orange-bright);">Four missions. Zero excuses. Let's go.</div>
+    </div>
+
+    <div class="activities-container">
+      <div class="activity-panel">
+        <div class="activity-eyebrow">MISSION 01</div>
+        <div class="activity-title">ADVENTUREDOME</div>
+        <div class="activity-subtitle">"Indoor theme park. AC blasting. Zero excuses not to ride everything."</div>
+        <div class="facts-row">
+          <div class="fact"><span class="fact-label">WHERE</span><span class="fact-value">Circus Circus</span></div>
+          <div class="fact"><span class="fact-label">VIBE</span><span class="fact-value">Coasters + Rides</span></div>
+          <div class="fact"><span class="fact-label">RATING</span><span class="fact-value">🔥🔥🔥🔥🔥</span></div>
+        </div>
+        <div class="activity-quote">"The only rule? Ride everything twice."</div>
+      </div>
+
+      <div class="activity-panel">
+        <div class="activity-eyebrow">MISSION 02</div>
+        <div class="activity-title">THE SPHERE</div>
+        <div class="activity-subtitle">"The biggest screen ever built. Wizard of Oz like you've never seen it."</div>
+        <div class="facts-row">
+          <div class="fact"><span class="fact-label">WHAT</span><span class="fact-value">Wizard of Oz</span></div>
+          <div class="fact"><span class="fact-label">SIZE</span><span class="fact-value">16,000 seats</span></div>
+          <div class="fact"><span class="fact-label">RATING</span><span class="fact-value">🤯🤯🤯🤯🤯</span></div>
+        </div>
+        <div class="activity-quote">"You're not in Kansas anymore, Levi."</div>
+      </div>
+
+      <div class="activity-panel">
+        <div class="activity-eyebrow">MISSION 03</div>
+        <div class="activity-title">OMEGA MART</div>
+        <div class="activity-subtitle">"A grocery store that broke the rules of reality. Neon everything."</div>
+        <div class="facts-row">
+          <div class="fact"><span class="fact-label">WHERE</span><span class="fact-value">Area15</span></div>
+          <div class="fact"><span class="fact-label">VIBE</span><span class="fact-value">Neon + Weird + Cool</span></div>
+          <div class="fact"><span class="fact-label">RATING</span><span class="fact-value">🎨🎨🎨🎨🎨</span></div>
+        </div>
+        <div class="activity-quote">"Walk in. Get mind blown. Walk out a legend."</div>
+      </div>
+
+      <div class="activity-panel">
+        <div class="activity-eyebrow">MISSION 04</div>
+        <div class="activity-title">MJ ONE</div>
+        <div class="activity-subtitle">"Michael Jackson + Cirque du Soleil acrobats + pyrotechnics. Not a normal show."</div>
+        <div class="facts-row">
+          <div class="fact"><span class="fact-label">WHERE</span><span class="fact-value">Mandalay Bay</span></div>
+          <div class="fact"><span class="fact-label">RUNTIME</span><span class="fact-value">90 min</span></div>
+          <div class="fact"><span class="fact-label">RATING</span><span class="fact-value">🕺🕺🕺🕺🕺</span></div>
+        </div>
+        <div class="activity-quote">"This is a whole other world, and you have a front row seat."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 4: FOOD ==================== -->
+  <div class="page" id="page-food">
+    <div class="page-inner">
+      <div class="page-title-red">THE FOOD<br>MISSION</div>
+      <div class="page-sub-blue">Champions fuel up right. Here's what's on the menu.</div>
+
+      <div class="food-cards">
+        <div class="food-card">
+          <div class="food-emoji">🥤</div>
+          <div>
+            <div class="food-name">BLACK TAP CRAZYSHAKES</div>
+            <div class="food-tagline">A milkshake with an entire dessert stacked on top. This is real.</div>
+          </div>
+        </div>
+        <div class="food-card">
+          <div class="food-emoji">🌈</div>
+          <div>
+            <div class="food-name">COTTON CANDY ICE CREAM BURRITO</div>
+            <div class="food-tagline">Rainbow cotton candy wrapped around ice cream, Oreos, and M&Ms. You're welcome.</div>
+          </div>
+        </div>
+        <div class="food-card">
+          <div class="food-emoji">🏖️</div>
+          <div>
+            <div class="food-name">BEACH BAR &amp; GRILL</div>
+            <div class="food-tagline">Burgers and shakes while your feet are still wet from the wave pool. That's the move.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 5: TROPHY ==================== -->
+  <div class="page" id="page-trophy">
+    <div class="page-inner">
+      <div class="page-title-trophy">TROPHY<br>ROOM</div>
+      <div class="page-sub-white">YOUR STATS · YOUR WINS · YOUR LEGEND</div>
+
+      <div class="trophy-card">
+        <span class="trophy-emoji-big">🏆</span>
+        <div class="trophy-rank">★ CHAMPION STATUS ★</div>
+        <div class="trophy-name">LEVI</div>
+        <div class="trophy-divider"></div>
+        <div class="trophy-stat"><span>FIRST VEGAS TRIP EVER</span><span class="trophy-stat-val">✓</span></div>
+        <div class="trophy-stat"><span>SHOWS</span><span class="trophy-stat-val">2</span></div>
+        <div class="trophy-stat"><span>RIDES</span><span class="trophy-stat-val">10+</span></div>
+        <div class="trophy-stat"><span>POOL DAYS</span><span class="trophy-stat-val">3</span></div>
+        <div class="trophy-stat"><span>MILKSHAKES (MINIMUM)</span><span class="trophy-stat-val">1</span></div>
+        <div class="trophy-stat"><span>CREW SIZE</span><span class="trophy-stat-val">9-PERSON</span></div>
+        <div class="trophy-divider"></div>
+        <div class="trophy-stat" style="justify-content:center;color:var(--yellow);font-size:clamp(9px,2.2vw,11px);letter-spacing:0.1em;">JULY 3 – 7, 2026 · MANDALAY BAY</div>
+      </div>
+
+      <div class="crew-section">
+        <div class="crew-title">★ THE CREW ★</div>
+        <div class="crew-grid">
+          <div class="crew-member"><div class="crew-emoji">🧢</div><div><span class="crew-name">CARLTON</span><span class="crew-role">Dad</span></div></div>
+          <div class="crew-member"><div class="crew-emoji">💛</div><div><span class="crew-name">STEPHANIE</span><span class="crew-role">Mom</span></div></div>
+          <div class="crew-member"><div class="crew-emoji">⚡</div><div><span class="crew-name">ZAYDEN</span><span class="crew-role">Cousin</span></div></div>
+          <div class="crew-member"><div class="crew-emoji">🌸</div><div><span class="crew-name">ZOEY</span><span class="crew-role">Cousin</span></div></div>
+          <div class="crew-member"><div class="crew-emoji">🎯</div><div><span class="crew-name">QUINCY</span><span class="crew-role">Uncle</span></div></div>
+          <div class="crew-member"><div class="crew-emoji">🌺</div><div><span class="crew-name">STACI</span><span class="crew-role">Auntie</span></div></div>
+          <div class="crew-member"><div class="crew-emoji">🏆</div><div><span class="crew-name">MARQUES</span><span class="crew-role">The Legend</span></div></div>
+          <div class="crew-member"><div class="crew-emoji">👑</div><div><span class="crew-name">LEVI</span><span class="crew-role">The Champion</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 6: SCAVENGER HUNT ==================== -->
+  <div class="page" id="page-hunt">
+    <div class="page-inner">
+      <div class="page-title-hunt">SCAVENGER<br>HUNT</div>
+      <div class="page-sub" style="color:var(--orange-bright);">Spot it. Tap it. Collect 'em all! 👀</div>
+
+      <div class="hunt-progress-wrap">
+        <span class="hunt-progress-label" id="hunt-progress-label">0 / 20 FOUND</span>
+        <div class="hunt-progress-bar-bg">
+          <div class="hunt-progress-bar-fill" id="hunt-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="hunt-list" id="hunt-list">
+        <div class="hunt-item" data-id="h1" role="button" tabindex="0"><div class="hunt-emoji">🌐</div><div class="hunt-text">The giant glowing Sphere</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h2" role="button" tabindex="0"><div class="hunt-emoji">🎢</div><div class="hunt-text">NYNY Roller Coaster</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h3" role="button" tabindex="0"><div class="hunt-emoji">🍫</div><div class="hunt-text">M&amp;M's World store</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h4" role="button" tabindex="0"><div class="hunt-emoji">🍬</div><div class="hunt-text">Hershey's Chocolate World</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h5" role="button" tabindex="0"><div class="hunt-emoji">🏰</div><div class="hunt-text">Excalibur Castle</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h6" role="button" tabindex="0"><div class="hunt-emoji">🗼</div><div class="hunt-text">Eiffel Tower replica</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h7" role="button" tabindex="0"><div class="hunt-emoji">🌊</div><div class="hunt-text">Mandalay Bay wave pool</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h8" role="button" tabindex="0"><div class="hunt-emoji">🦈</div><div class="hunt-text">Shark Reef Aquarium sign</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h9" role="button" tabindex="0"><div class="hunt-emoji">🎪</div><div class="hunt-text">Circus Circus big top sign</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h10" role="button" tabindex="0"><div class="hunt-emoji">🎭</div><div class="hunt-text">Cirque du Soleil poster</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h11" role="button" tabindex="0"><div class="hunt-emoji">🎰</div><div class="hunt-text">A slot machine (from a distance!)</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h12" role="button" tabindex="0"><div class="hunt-emoji">🏎️</div><div class="hunt-text">A stretch limo</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h13" role="button" tabindex="0"><div class="hunt-emoji">🌴</div><div class="hunt-text">A palm tree</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h14" role="button" tabindex="0"><div class="hunt-emoji">🎆</div><div class="hunt-text">Fireworks (July 4th!)</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h15" role="button" tabindex="0"><div class="hunt-emoji">🛒</div><div class="hunt-text">Omega Mart entrance</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h16" role="button" tabindex="0"><div class="hunt-emoji">🎵</div><div class="hunt-text">Michael Jackson poster or sign</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h17" role="button" tabindex="0"><div class="hunt-emoji">🍦</div><div class="hunt-text">An ice cream cart</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h18" role="button" tabindex="0"><div class="hunt-emoji">🌉</div><div class="hunt-text">Welcome to Las Vegas sign</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h19" role="button" tabindex="0"><div class="hunt-emoji">🎠</div><div class="hunt-text">A carousel</div><div class="hunt-check">✅</div></div>
+        <div class="hunt-item" data-id="h20" role="button" tabindex="0"><div class="hunt-emoji">✈️</div><div class="hunt-text">Your airplane landing in Vegas</div><div class="hunt-check">✅</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 7: WORD SEARCH ==================== -->
+  <div class="page" id="page-wordsearch">
+    <div class="page-inner">
+      <div class="page-title-ws">WORD<br>SEARCH</div>
+      <div class="ws-instructions">Find all 15 Vegas words!<br>Tap the first letter, then the last. ✈️</div>
+
+      <div class="ws-word-list" id="ws-word-list"></div>
+
+      <div class="ws-grid-wrapper">
+        <div class="ws-grid" id="ws-grid"></div>
+      </div>
+
+      <div class="ws-found-count" id="ws-found-count">0 / 15 WORDS FOUND</div>
+      <div class="ws-congrats" id="ws-congrats">🎉 YOU FOUND THEM ALL! 🎉<br>CHAMPION STATUS CONFIRMED!</div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 8: CHAMPION'S CODE ==================== -->
+  <div class="page" id="page-code">
+    <div class="checker-strip-sm"></div>
+    <div class="page-inner" style="padding-top:40px;">
+      <div class="page-title-code">THE<br>CHAMPION'S<br>CODE</div>
+      <div class="page-sub-white" style="margin-bottom:28px;">Five rules. No exceptions.</div>
+
+      <div class="rules-list">
+        <div class="rule-card"><div class="rule-num">1</div><div class="rule-text"><strong>Hydrate or die-drate.</strong> 106°F in Vegas. Water first. Always.</div></div>
+        <div class="rule-card"><div class="rule-num">2</div><div class="rule-text"><strong>Sunscreen is armor.</strong> Champions protect themselves.</div></div>
+        <div class="rule-card"><div class="rule-num">3</div><div class="rule-text"><strong>Stick with the crew.</strong> If you wander, the adventure pauses.</div></div>
+        <div class="rule-card"><div class="rule-num">4</div><div class="rule-text"><strong>Try everything once.</strong> Food, rides, experiences. Be brave.</div></div>
+        <div class="rule-card"><div class="rule-num">5</div><div class="rule-text"><strong>This is YOUR trip.</strong> Have the best time of your life.</div></div>
+      </div>
+    </div>
+
+    <div class="closing-section">
+      <div class="closing-eyebrow">★ LEVI THE CHAMPION ★</div>
+      <div class="closing-headline">SEE YOU<br>IN VEGAS</div>
+      <div class="closing-dates">JULY 3 – 7, 2026 · MANDALAY BAY · LAS VEGAS, NV</div>
+      <div class="closing-tagline">Levi, you were BUILT for this. 🏆</div>
+      <div class="closing-emojis">🏆 ✈️ 🎢 🌟 🎰 🏖️ 🕺</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ============================================================
+     BOTTOM NAV
+     ============================================================ -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" data-page="page-cover">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">HOME</span>
+  </button>
+  <button class="nav-btn" data-page="page-missions">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-label">MISSIONS</span>
+  </button>
+  <button class="nav-btn" data-page="page-adventures">
+    <span class="nav-icon">🎢</span>
+    <span class="nav-label">ADVENTURES</span>
+  </button>
+  <button class="nav-btn" data-page="page-food">
+    <span class="nav-icon">🍔</span>
+    <span class="nav-label">FOOD</span>
+  </button>
+  <button class="nav-btn" data-page="page-trophy">
+    <span class="nav-icon">🏆</span>
+    <span class="nav-label">TROPHY</span>
+  </button>
+  <button class="nav-btn" data-page="page-hunt">
+    <span class="nav-icon">🔍</span>
+    <span class="nav-label">HUNT</span>
+  </button>
+  <button class="nav-btn" data-page="page-wordsearch">
+    <span class="nav-icon">🔤</span>
+    <span class="nav-label">WORDS</span>
+  </button>
+  <button class="nav-btn" data-page="page-code">
+    <span class="nav-icon">⭐</span>
+    <span class="nav-label">CODE</span>
+  </button>
+</nav>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+'use strict';
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+(function() {
+  const btns = document.querySelectorAll('.nav-btn');
+  const pages = document.querySelectorAll('.page');
+
+  function showPage(pageId) {
+    pages.forEach(p => {
+      p.classList.toggle('active', p.id === pageId);
+      if (p.id === pageId) p.scrollTop = 0;
+    });
+    btns.forEach(b => {
+      b.classList.toggle('active', b.dataset.page === pageId);
+    });
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => showPage(btn.dataset.page));
+    btn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      showPage(btn.dataset.page);
+    }, { passive: false });
+  });
+})();
+
+// ================================================================
+// COUNTDOWN TIMER — July 3, 2026 8:00 AM
+// ================================================================
+(function() {
+  const TARGET = new Date('2026-07-03T08:00:00');
+  const daysEl = document.getElementById('cd-days');
+  const hrsEl  = document.getElementById('cd-hrs');
+  const minEl  = document.getElementById('cd-min');
+  const secEl  = document.getElementById('cd-sec');
+
+  function pad(n) { return String(Math.max(0,n)).padStart(2,'0'); }
+
+  function tick() {
+    const diff = TARGET - new Date();
+    if (diff <= 0) {
+      document.getElementById('countdown').innerHTML =
+        '<div style="font-family:\'Bowlby One\',sans-serif;font-size:clamp(28px,7vw,48px);color:var(--yellow);text-shadow:-3px -3px 0 var(--black),3px -3px 0 var(--black),-3px 3px 0 var(--black),3px 3px 0 var(--black);text-align:center;line-height:1.1;">🎉 WE\'RE IN VEGAS! 🎉</div>';
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    const newSec = pad(s % 60);
+    if (secEl.textContent !== newSec) {
+      secEl.style.transform = 'scale(1.12)';
+      setTimeout(() => { secEl.style.transform = 'scale(1)'; }, 110);
+    }
+    daysEl.textContent = pad(Math.floor(s / 86400));
+    hrsEl.textContent  = pad(Math.floor((s % 86400) / 3600));
+    minEl.textContent  = pad(Math.floor((s % 3600) / 60));
+    secEl.textContent  = newSec;
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// ================================================================
+// SHARED: EMOJI BURST
+// ================================================================
+function spawnBurst(x, y) {
+  const emojis = ['⭐','🏆','🔥','✨','💥','🎉','⚡','🌟'];
+  for (let i = 0; i < 5; i++) {
+    const el = document.createElement('div');
+    el.className = 'burst';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = (x + (Math.random()-0.5)*80) + 'px';
+    el.style.top  = (y + (Math.random()-0.5)*60) + 'px';
+    el.style.animationDelay = (Math.random()*0.2) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+}
+
+// ================================================================
+// MISSIONS
+// ================================================================
+(function() {
+  const KEY = 'levi_missions_v2';
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+  const cards = document.querySelectorAll('.mission-card');
+  cards.forEach(card => {
+    if (state[card.dataset.id]) card.classList.add('complete');
+
+    function toggle(e) {
+      const complete = card.classList.contains('complete');
+      if (!complete) {
+        card.classList.add('complete');
+        state[card.dataset.id] = true;
+        save();
+        const cx = e.clientX || (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : 0);
+        const cy = e.clientY || (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : 0);
+        spawnBurst(cx, cy);
+      } else {
+        card.classList.remove('complete');
+        state[card.dataset.id] = false;
+        save();
+      }
+    }
+
+    card.addEventListener('click', toggle);
+    card.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); toggle(e); } });
+    card.addEventListener('touchend', e => { e.preventDefault(); toggle(e); }, { passive: false });
+  });
+})();
+
+// ================================================================
+// SCAVENGER HUNT
+// ================================================================
+(function() {
+  const KEY = 'levi_hunt_v2';
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+  const items = document.querySelectorAll('.hunt-item');
+  const TOTAL = items.length;
+
+  function updateProgress() {
+    const found = Object.values(state).filter(Boolean).length;
+    const pct = Math.round((found / TOTAL) * 100);
+    document.getElementById('hunt-progress-fill').style.width = pct + '%';
+    document.getElementById('hunt-progress-label').textContent = found + ' / ' + TOTAL + ' FOUND';
+  }
+
+  items.forEach(item => {
+    if (state[item.dataset.id]) item.classList.add('found');
+
+    function toggle(e) {
+      const found = item.classList.contains('found');
+      if (!found) {
+        item.classList.add('found');
+        state[item.dataset.id] = true;
+        save();
+        updateProgress();
+        const cx = e.clientX || (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : 0);
+        const cy = e.clientY || (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : 0);
+        spawnBurst(cx, cy);
+      } else {
+        item.classList.remove('found');
+        state[item.dataset.id] = false;
+        save();
+        updateProgress();
+      }
+    }
+
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); toggle(e); } });
+    item.addEventListener('touchend', e => { e.preventDefault(); toggle(e); }, { passive: false });
+  });
+
+  updateProgress();
+})();
+
+// ================================================================
+// WORD SEARCH
+// ================================================================
+(function() {
+  const WS_GRID = [["R","A","D","V","E","N","T","U","R","E","A","V","X","D","V"],["R","Y","I","Y","U","K","M","A","N","D","A","L","A","Y","D"],["J","N","F","O","A","X","X","I","Q","Y","R","I","D","E","F"],["Q","D","U","V","J","U","Q","T","S","G","P","H","E","L","Y"],["F","R","Y","Q","E","A","T","K","P","P","A","O","D","L","Z"],["J","H","B","S","H","G","S","C","H","C","X","T","O","P","C"],["Y","R","H","Y","E","E","A","V","E","P","R","E","F","L","I"],["Q","O","T","N","G","R","Y","S","R","X","W","L","G","W","J"],["W","M","V","U","F","L","O","Q","E","O","D","H","H","C","K"],["A","S","R","U","H","S","C","H","A","M","P","I","O","N","H"],["A","C","N","W","U","B","H","C","B","K","C","Q","H","I","V"],["P","L","G","R","E","X","S","C","O","A","S","T","E","R","S"],["P","E","H","Z","P","F","A","M","I","L","Y","Z","N","G","D"],["D","V","V","M","I","S","S","I","O","N","N","L","N","N","O"],["X","I","B","V","U","U","F","I","R","E","W","O","R","K","S"]];
+  const WS_WORDS = ["VEGAS","LEVI","CHAMPION","ADVENTURE","SPHERE","MANDALAY","COASTER","FIREWORKS","MISSION","FAMILY","POOL","HOTEL","SHOW","RIDE","FUN"];
+  const WS_PLACED = [{"word":"VEGAS","row":3,"col":3,"dr":1,"dc":1,"len":5},{"word":"LEVI","row":11,"col":1,"dr":1,"dc":0,"len":4},{"word":"CHAMPION","row":9,"col":6,"dr":0,"dc":1,"len":8},{"word":"ADVENTURE","row":0,"col":1,"dr":0,"dc":1,"len":9},{"word":"SPHERE","row":3,"col":8,"dr":1,"dc":0,"len":6},{"word":"MANDALAY","row":1,"col":6,"dr":0,"dc":1,"len":8},{"word":"COASTER","row":11,"col":7,"dr":0,"dc":1,"len":7},{"word":"FIREWORKS","row":14,"col":6,"dr":0,"dc":1,"len":9},{"word":"MISSION","row":13,"col":3,"dr":0,"dc":1,"len":7},{"word":"FAMILY","row":12,"col":5,"dr":0,"dc":1,"len":6},{"word":"POOL","row":3,"col":10,"dr":1,"dc":1,"len":4},{"word":"HOTEL","row":3,"col":11,"dr":1,"dc":0,"len":5},{"word":"SHOW","row":5,"col":3,"dr":1,"dc":-1,"len":4},{"word":"RIDE","row":2,"col":10,"dr":0,"dc":1,"len":4},{"word":"FUN","row":8,"col":4,"dr":1,"dc":-1,"len":3}];
+
+  const KEY = 'levi_ws_v2';
+  let foundWords = new Set();
+  let foundCells = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && saved.words) foundWords = new Set(saved.words);
+    if (saved && saved.cells) foundCells = new Set(saved.cells);
+  } catch(e) {}
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ words: [...foundWords], cells: [...foundCells] })); } catch(e) {}
+  }
+
+  // Build word list tags
+  const wordListEl = document.getElementById('ws-word-list');
+  WS_WORDS.forEach(w => {
+    const tag = document.createElement('div');
+    tag.className = 'ws-word-tag' + (foundWords.has(w) ? ' found-word' : '');
+    tag.textContent = w;
+    tag.id = 'ws-tag-' + w;
+    wordListEl.appendChild(tag);
+  });
+
+  // Build grid
+  const gridEl = document.getElementById('ws-grid');
+  const cells = [];
+  for (let r = 0; r < 15; r++) {
+    cells[r] = [];
+    for (let c = 0; c < 15; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'ws-cell';
+      cell.textContent = WS_GRID[r][c];
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      if (foundCells.has(r+','+c)) cell.classList.add('found-cell');
+      gridEl.appendChild(cell);
+      cells[r][c] = cell;
+    }
+  }
+
+  // Build solution map
+  const solutionMap = {};
+  WS_PLACED.forEach(p => {
+    const cellsInWord = [];
+    for (let i = 0; i < p.len; i++) {
+      const r = p.row + p.dr*i;
+      const c = p.col + p.dc*i;
+      cellsInWord.push(r+','+c);
+      solutionMap[r+','+c] = solutionMap[r+','+c] || [];
+      solutionMap[r+','+c].push(p.word);
+    }
+    p.cellKeys = cellsInWord;
+  });
+
+  // Selection state
+  let selecting = false;
+  let startCell = null;
+  let currentSelecting = [];
+
+  function getDir(r1,c1,r2,c2) {
+    const dr = Math.sign(r2-r1);
+    const dc = Math.sign(c2-c1);
+    return { dr, dc };
+  }
+
+  function getCellsInLine(r1,c1,r2,c2) {
+    const { dr, dc } = getDir(r1,c1,r2,c2);
+    if (dr===0 && dc===0) return [[r1,c1]];
+    const result = [];
+    let r=r1, c=c1;
+    const maxSteps = 15;
+    let steps = 0;
+    while (steps < maxSteps) {
+      result.push([r,c]);
+      if (r===r2 && c===c2) break;
+      r+=dr; c+=dc;
+      steps++;
+      if (r<0||r>=15||c<0||c>=15) break;
+    }
+    return result;
+  }
+
+  function clearSelecting() {
+    currentSelecting.forEach(([r,c]) => {
+      if (!foundCells.has(r+','+c)) cells[r][c].classList.remove('selecting');
+    });
+    currentSelecting = [];
+  }
+
+  function checkWord(selectedCells) {
+    // Build string from selected cells
+    const str = selectedCells.map(([r,c]) => WS_GRID[r][c]).join('');
+    const strRev = str.split('').reverse().join('');
+    let matched = null;
+    WS_PLACED.forEach(p => {
+      if (foundWords.has(p.word)) return;
+      if (str === p.word || strRev === p.word) matched = p;
+    });
+    return matched;
+  }
+
+  function updateFoundCount() {
+    const n = foundWords.size;
+    document.getElementById('ws-found-count').textContent = n + ' / 15 WORDS FOUND';
+    if (n === WS_WORDS.length) {
+      document.getElementById('ws-congrats').style.display = 'block';
+    }
+  }
+
+  function handleStart(r, c) {
+    if (foundCells.has(r+','+c)) {
+      // start from a found cell is ok
+    }
+    selecting = true;
+    startCell = [r,c];
+    clearSelecting();
+    currentSelecting = [[r,c]];
+    if (!foundCells.has(r+','+c)) cells[r][c].classList.add('selecting');
+  }
+
+  function handleMove(r, c) {
+    if (!selecting || !startCell) return;
+    clearSelecting();
+    const line = getCellsInLine(startCell[0], startCell[1], r, c);
+    currentSelecting = line;
+    line.forEach(([lr,lc]) => {
+      if (!foundCells.has(lr+','+lc)) cells[lr][lc].classList.add('selecting');
+    });
+  }
+
+  function handleEnd(r, c) {
+    if (!selecting) return;
+    selecting = false;
+    const line = getCellsInLine(startCell[0], startCell[1], r, c);
+    const matched = checkWord(line);
+
+    if (matched) {
+      // Mark found
+      matched.cellKeys.forEach(key => {
+        foundCells.add(key);
+        const [fr,fc] = key.split(',').map(Number);
+        cells[fr][fc].classList.remove('selecting');
+        cells[fr][fc].classList.add('found-cell');
+      });
+      foundWords.add(matched.word);
+      save();
+      const tag = document.getElementById('ws-tag-' + matched.word);
+      if (tag) tag.classList.add('found-word');
+      updateFoundCount();
+      spawnBurst(window.innerWidth/2, window.innerHeight/2);
+    } else {
+      // Flash red briefly
+      currentSelecting.forEach(([lr,lc]) => {
+        cells[lr][lc].classList.remove('selecting');
+        cells[lr][lc].classList.add('wrong-flash');
+        setTimeout(() => cells[lr][lc].classList.remove('wrong-flash'), 400);
+      });
+    }
+    clearSelecting();
+    startCell = null;
+  }
+
+  // Mouse events
+  gridEl.addEventListener('mousedown', e => {
+    const cell = e.target.closest('.ws-cell');
+    if (!cell) return;
+    e.preventDefault();
+    handleStart(+cell.dataset.r, +cell.dataset.c);
+  });
+  gridEl.addEventListener('mousemove', e => {
+    if (!selecting) return;
+    const cell = e.target.closest('.ws-cell');
+    if (!cell) return;
+    handleMove(+cell.dataset.r, +cell.dataset.c);
+  });
+  gridEl.addEventListener('mouseup', e => {
+    const cell = e.target.closest('.ws-cell');
+    if (!cell) return;
+    handleEnd(+cell.dataset.r, +cell.dataset.c);
+  });
+
+  // Touch events
+  gridEl.addEventListener('touchstart', e => {
+    const touch = e.touches[0];
+    const cell = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (!cell || !cell.classList.contains('ws-cell')) return;
+    e.preventDefault();
+    handleStart(+cell.dataset.r, +cell.dataset.c);
+  }, { passive: false });
+
+  gridEl.addEventListener('touchmove', e => {
+    if (!selecting) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    const cell = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (!cell || !cell.classList.contains('ws-cell')) return;
+    handleMove(+cell.dataset.r, +cell.dataset.c);
+  }, { passive: false });
+
+  gridEl.addEventListener('touchend', e => {
+    e.preventDefault();
+    const touch = e.changedTouches[0];
+    const cell = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (!cell || !cell.classList.contains('ws-cell')) {
+      // End on last known
+      if (currentSelecting.length > 0) {
+        const last = currentSelecting[currentSelecting.length-1];
+        handleEnd(last[0], last[1]);
+      }
+      return;
+    }
+    handleEnd(+cell.dataset.r, +cell.dataset.c);
+  }, { passive: false });
+
+  // Restore found words display
+  updateFoundCount();
+  if (foundWords.size === WS_WORDS.length) {
+    document.getElementById('ws-congrats').style.display = 'block';
+  }
+})();
+</script>
+
+</body>
+</html>
